@@ -1,0 +1,91 @@
+{% extends 'admin/base.html' %}
+{% block title %}Admin Dashboard — Cloud Clinic{% endblock %}
+{% block topbar_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div style="margin-bottom:8px;color:var(--muted);font-size:14px;">Welcome back, {{ current_user.full_name }}. Here's your clinic overview.</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-users"></i></div>
+    <div><div class="stat-num" style="color:#1d4ed8;">{{ stats.patients }}</div><div class="stat-label">Total Patients</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-user-doctor"></i></div>
+    <div><div class="stat-num" style="color:#065f46;">{{ stats.doctors }}</div><div class="stat-label">Active Doctors</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fef3c7;color:#92400e;"><i class="fa-solid fa-calendar-day"></i></div>
+    <div><div class="stat-num" style="color:#92400e;">{{ stats.today_appts }}</div><div class="stat-label">Today's Appointments</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fee2e2;color:#991b1b;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+    <div><div class="stat-num" style="color:#991b1b;">{{ stats.pending_bills }}</div><div class="stat-label">Pending Bills</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#ede9fe;color:#5b21b6;"><i class="fa-solid fa-calendar-check"></i></div>
+    <div><div class="stat-num" style="color:#5b21b6;">{{ stats.total_appts }}</div><div class="stat-label">Total Appointments</div></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--admin-accent);margin-right:8px;"></i>Recent Appointments</span>
+      <a href="{{ url_for('admin.appointments') }}" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      {% if stats.recent_appts %}
+      <table>
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date/Time</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for a in stats.recent_appts %}
+          <tr>
+            <td><strong>{{ a.patient.name }}</strong></td>
+            <td>{{ a.doctor.name }}</td>
+            <td style="font-size:13px;color:var(--muted);">{{ a.date_time.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{% if a.type=='video' %}<span class="badge badge-purple"><i class="fa-solid fa-video"></i> Video</span>{% else %}<span class="badge badge-info">In-Person</span>{% endif %}</td>
+            <td>
+              {% if a.status=='Scheduled' %}<span class="badge badge-warning">Scheduled</span>
+              {% elif a.status=='Completed' %}<span class="badge badge-success">Completed</span>
+              {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="fa-regular fa-calendar"></i><p>No appointments yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <span class="card-title"><i class="fa-solid fa-user-doctor" style="color:#065f46;margin-right:8px;"></i>Active Doctors</span>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success btn-sm"><i class="fa-solid fa-plus"></i> Add</a>
+      </div>
+      <div class="card-body" style="padding:12px;">
+        {% for d in stats.all_doctors %}
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;margin-bottom:6px;background:#f8fafc;">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0;">{{ d.name[0] }}</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">{{ d.name }}</div>
+            <div style="font-size:11px;color:var(--muted);">{{ d.specialization }}</div>
+          </div>
+          {% if d.available_online %}<span class="badge badge-success" style="margin-left:auto;font-size:10px;">Online</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div style="font-size:13px;font-weight:700;color:var(--admin-primary);margin-bottom:12px;">Quick Actions</div>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success btn-sm" style="width:100%;justify-content:center;margin-bottom:8px;"><i class="fa-solid fa-user-plus"></i> Add New Doctor</a>
+        <a href="{{ url_for('admin.patients') }}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-bottom:8px;"><i class="fa-solid fa-users"></i> View Patients</a>
+        <a href="{{ url_for('admin.billing') }}" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"><i class="fa-solid fa-file-invoice-dollar"></i> Manage Billing</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

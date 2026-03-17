@@ -1,0 +1,80 @@
+{% extends 'doctor/base.html' %}
+{% block title %}Complete Appointment — Doctor{% endblock %}
+{% block topbar_title %}Complete Appointment{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('doctor.appointments') }}">Appointments</a><span>/</span><span>Complete</span></div>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;">
+
+  <div class="card" style="height:fit-content;">
+    <div class="card-header"><span class="card-title">Patient Info</span></div>
+    <div class="card-body">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:14px;display:grid;place-items:center;font-size:20px;color:#fff;font-weight:700;margin:0 auto 10px;">{{ appointment.patient.name[0] }}</div>
+        <div style="font-weight:700;">{{ appointment.patient.name }}</div>
+      </div>
+      <div style="font-size:13px;line-height:2.2;color:var(--muted);">
+        <div>🩸 Blood Group: <strong style="color:var(--text);">{{ appointment.patient.blood_group or '—' }}</strong></div>
+        <div>⚧ Gender: <strong style="color:var(--text);">{{ appointment.patient.gender or '—' }}</strong></div>
+        <div>📞 Phone: <strong style="color:var(--text);">{{ appointment.patient.phone or '—' }}</strong></div>
+        {% if appointment.patient.allergy_info %}
+        <div style="background:#fff5f5;border-radius:8px;padding:8px;margin-top:8px;border-left:3px solid #ef4444;">
+          <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;">⚠ Allergies</div>
+          <div style="color:#991b1b;font-weight:600;">{{ appointment.patient.allergy_info }}</div>
+        </div>
+        {% endif %}
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#f0fdf4;border-radius:8px;">
+        <div style="font-size:11px;color:var(--muted);">Appointment</div>
+        <div style="font-size:13px;font-weight:600;">{{ appointment.date_time.strftime('%d %b %Y, %H:%M') }}</div>
+        <div>{% if appointment.type=='video' %}<span class="badge badge-purple" style="margin-top:4px;"><i class="fa-solid fa-video"></i> Video</span>{% else %}<span class="badge badge-info" style="margin-top:4px;">In-Person</span>{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-clipboard-list" style="color:var(--doctor-accent);margin-right:8px;"></i>Visit Notes & Prescription</span></div>
+    <div class="card-body">
+      <form method="POST">
+        <div style="font-size:12px;font-weight:700;color:var(--doctor-accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Clinical Notes</div>
+        <div class="form-group" style="margin-bottom:14px;"><label>Diagnosis *</label><input type="text" name="diagnosis" required placeholder="e.g. Viral fever, Hypertension..."></div>
+        <div class="form-group" style="margin-bottom:20px;"><label>Doctor Notes</label><textarea name="notes" placeholder="Examination findings, recommendations..."></textarea></div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--doctor-accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-top:16px;border-top:1px solid var(--border);">Prescription (optional)</div>
+        <div class="form-group" style="margin-bottom:12px;"><label>Prescription Notes</label><input type="text" name="rx_notes" placeholder="General instructions, dietary advice..."></div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;">Medicine</div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;">Dosage</div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;">Frequency</div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;">Duration</div>
+          <div></div>
+        </div>
+        <div id="med-rows">
+          <div class="med-row">
+            <input type="text" name="med_name" placeholder="Medicine name">
+            <input type="text" name="med_dosage" placeholder="e.g. 500mg">
+            <input type="text" name="med_frequency" placeholder="e.g. Twice daily">
+            <input type="text" name="med_duration" placeholder="e.g. 5 days">
+            <button type="button" class="remove-med" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <button type="button" onclick="addMed()" class="btn btn-ghost btn-sm" style="margin-top:6px;"><i class="fa-solid fa-plus"></i> Add Medicine</button>
+
+        <div style="margin-top:22px;display:flex;gap:10px;">
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-check-circle"></i> Complete Visit</button>
+          <a href="{{ url_for('doctor.appointments') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function addMed(){
+  const row=document.createElement('div');row.className='med-row';
+  row.innerHTML=`<input type="text" name="med_name" placeholder="Medicine name"><input type="text" name="med_dosage" placeholder="Dosage"><input type="text" name="med_frequency" placeholder="Frequency"><input type="text" name="med_duration" placeholder="Duration"><button type="button" class="remove-med" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>`;
+  document.getElementById('med-rows').appendChild(row);
+}
+</script>
+{% endblock %}

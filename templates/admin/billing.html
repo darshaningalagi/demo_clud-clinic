@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% block title %}Billing — Admin{% endblock %}
+{% block topbar_title %}Billing & Payments{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Billing</h1></div>
+<div class="card">
+  <div class="table-wrap">
+    {% if bills %}
+    <table>
+      <thead><tr><th>Bill #</th><th>Patient</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+        <tr>
+          <td style="color:var(--muted);font-size:12px;">B-{{ '%04d'|format(b.id) }}</td>
+          <td><strong>{{ b.patient.name }}</strong></td>
+          <td style="font-size:13px;color:var(--muted);">{{ (b.description or 'Consultation')[:35] }}</td>
+          <td><strong>₹{{ '%.2f'|format(b.total_amount) }}</strong></td>
+          <td style="font-size:12px;color:var(--muted);">{{ b.bill_date.strftime('%d %b %Y') }}</td>
+          <td>{% if b.status=='Paid' %}<span class="badge badge-success">Paid</span>{% else %}<span class="badge badge-warning">Pending</span>{% endif %}</td>
+          <td>
+            {% if b.status=='Pending' %}
+            <button onclick="document.getElementById('pay-{{ b.id }}').style.display='block'" class="btn btn-success btn-sm"><i class="fa-solid fa-credit-card"></i> Pay</button>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% if b.status=='Pending' %}
+        <tr id="pay-{{ b.id }}" style="display:none;background:#f0fdf4;">
+          <td colspan="7">
+            <form method="POST" action="{{ url_for('admin.mark_paid', id=b.id) }}" style="padding:10px;display:flex;gap:10px;align-items:center;">
+              <select name="method" style="width:140px;"><option>Cash</option><option>UPI</option><option>Card</option><option>Insurance</option></select>
+              <button type="submit" class="btn btn-success btn-sm"><i class="fa-solid fa-check"></i> Confirm Payment</button>
+              <button type="button" onclick="document.getElementById('pay-{{ b.id }}').style.display='none'" class="btn btn-ghost btn-sm">Cancel</button>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-file-invoice-dollar"></i><p>No bills generated yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'admin/base.html' %}
+{% block title %}Doctors — Admin{% endblock %}
+{% block topbar_title %}Doctor Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Doctors</h1>
+  <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Add Doctor</a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    {% if doctors %}
+    <table>
+      <thead><tr><th>Name</th><th>Specialization</th><th>Department</th><th>Phone</th><th>Fee</th><th>Online</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for d in doctors %}
+        <tr>
+          <td><strong>{{ d.name }}</strong><div style="font-size:11px;color:var(--muted);">{{ d.email }}</div></td>
+          <td>{{ d.specialization or '—' }}</td>
+          <td>{{ d.department or '—' }}</td>
+          <td>{{ d.phone or '—' }}</td>
+          <td>₹{{ '%.0f'|format(d.consultation_fee or 0) }}</td>
+          <td>{% if d.available_online %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-muted">No</span>{% endif %}</td>
+          <td>{% if d.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-danger">Inactive</span>{% endif %}</td>
+          <td style="display:flex;gap:6px;">
+            <a href="{{ url_for('admin.edit_doctor', id=d.id) }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i></a>
+            <form method="POST" action="{{ url_for('admin.toggle_doctor', id=d.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn-sm {% if d.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                {% if d.is_active %}<i class="fa-solid fa-ban"></i>{% else %}<i class="fa-solid fa-check"></i>{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-user-doctor"></i><p>No doctors registered. <a href="{{ url_for('admin.add_doctor') }}">Add the first doctor.</a></p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

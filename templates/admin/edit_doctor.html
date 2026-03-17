@@ -1,0 +1,29 @@
+{% extends 'admin/base.html' %}
+{% block title %}Edit Doctor — Admin{% endblock %}
+{% block topbar_title %}Edit Doctor{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('admin.doctors') }}">Doctors</a><span>/</span><span>Edit — {{ doctor.name }}</span></div>
+<div class="card" style="max-width:760px;">
+  <div class="card-header"><span class="card-title">Edit Doctor Profile</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name</label><input type="text" name="name" value="{{ doctor.name }}"></div>
+        <div class="form-group"><label>Specialization</label><input type="text" name="specialization" value="{{ doctor.specialization or '' }}"></div>
+        <div class="form-group"><label>Department</label><input type="text" name="department" value="{{ doctor.department or '' }}"></div>
+        <div class="form-group"><label>Phone</label><input type="text" name="phone" value="{{ doctor.phone or '' }}"></div>
+        <div class="form-group"><label>Consultation Fee (₹)</label><input type="number" name="consultation_fee" step="0.01" value="{{ doctor.consultation_fee or 0 }}"></div>
+        <div class="form-group full"><label>Bio</label><textarea name="bio">{{ doctor.bio or '' }}</textarea></div>
+        <div class="form-group full" style="flex-direction:row;align-items:center;gap:10px;">
+          <input type="checkbox" name="available_online" id="avail" {% if doctor.available_online %}checked{% endif %} style="width:18px;height:18px;">
+          <label for="avail" style="margin:0;">Available for Video Consultations</label>
+        </div>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px;">
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

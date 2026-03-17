@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emergency Info — {{ patient.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;min-height:100vh;background:linear-gradient(160deg,#0f2744,#1a4a8a 50%,#0d9488);display:flex;align-items:center;justify-content:center;padding:20px;}
+.card{background:#fff;border-radius:22px;overflow:hidden;max-width:440px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+.top-bar{background:#ef4444;padding:12px 20px;display:flex;align-items:center;gap:10px;}
+.top-bar i{color:#fff;font-size:20px;animation:pulse 1s infinite;}
+.top-bar span{color:#fff;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:1px;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+.header{padding:22px 22px 16px;border-bottom:1px solid #f1f5f9;}
+.patient-name{font-size:22px;font-weight:800;color:#0f172a;}
+.patient-id{color:#94a3b8;font-size:13px;margin-top:2px;}
+.body{padding:18px 22px;}
+.field{margin-bottom:14px;padding:14px 16px;border-radius:12px;background:#f8fafc;border-left:4px solid #3b82f6;}
+.field.danger{border-left-color:#ef4444;background:#fff5f5;}
+.field label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#94a3b8;display:block;margin-bottom:6px;}
+.field .value{font-size:22px;font-weight:800;color:#0f172a;}
+.field.danger .value{color:#ef4444;}
+.contacts h3{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-bottom:10px;padding-top:4px;}
+.contact-card{background:#f0fdf4;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+.contact-name{font-weight:700;font-size:14px;color:#0f172a;}
+.contact-rel{font-size:12px;color:#94a3b8;margin-top:2px;}
+.contact-phone{font-weight:800;color:#059669;font-size:16px;}
+.footer{padding:14px 22px;background:#f8fafc;border-top:1px solid #f1f5f9;text-align:center;font-size:11px;color:#94a3b8;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-bar"><i class="fa-solid fa-heart-pulse"></i><span>Emergency Medical Information</span></div>
+  <div class="header">
+    <div class="patient-name">{{ patient.name }}</div>
+    <div class="patient-id">ID: P-{{ '%04d'|format(patient.id) }}</div>
+  </div>
+  <div class="body">
+    <div class="field danger">
+      <label>Blood Group</label>
+      <div class="value">{{ patient.blood_group or 'Unknown' }}</div>
+    </div>
+    {% if patient.allergy_info %}
+    <div class="field danger">
+      <label>⚠ Known Allergies — Do NOT administer</label>
+      <div class="value" style="font-size:18px;">{{ patient.allergy_info }}</div>
+    </div>
+    {% else %}
+    <div class="field">
+      <label>Known Allergies</label>
+      <div class="value" style="color:#059669;font-size:18px;">None Reported</div>
+    </div>
+    {% endif %}
+    <div class="field">
+      <label>Date of Birth</label>
+      <div class="value" style="font-size:17px;">{{ patient.dob.strftime('%d %B %Y') if patient.dob else '—' }}</div>
+    </div>
+    <div class="field">
+      <label>Gender</label>
+      <div class="value" style="font-size:17px;">{{ patient.gender or '—' }}</div>
+    </div>
+    {% if contacts %}
+    <div class="contacts">
+      <h3>Emergency Contacts</h3>
+      {% for c in contacts %}
+      <div class="contact-card">
+        <div><div class="contact-name">{{ c.name }}</div><div class="contact-rel">{{ c.relation }}</div></div>
+        <div class="contact-phone">{{ c.phone }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="footer">Cloud Clinic &bull; People Tree Education Society &bull; Rani Channamma University</div>
+</div>
+</body>
+</html>

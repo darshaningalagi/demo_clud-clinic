@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block title %}Reports — Admin{% endblock %}
+{% block topbar_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fa-solid fa-users"></i></div><div><div class="stat-num" style="color:#1d4ed8;">{{ stats.total_patients }}</div><div class="stat-label">Total Patients</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-user-doctor"></i></div><div><div class="stat-num" style="color:#065f46;">{{ stats.total_doctors }}</div><div class="stat-label">Total Doctors</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;color:#92400e;"><i class="fa-solid fa-calendar-check"></i></div><div><div class="stat-num" style="color:#92400e;">{{ stats.total_appts }}</div><div class="stat-label">Total Appointments</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#ede9fe;color:#5b21b6;"><i class="fa-solid fa-video"></i></div><div><div class="stat-num" style="color:#5b21b6;">{{ stats.video_sessions }}</div><div class="stat-label">Video Sessions</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-indian-rupee-sign"></i></div><div><div class="stat-num" style="color:#065f46;">₹{{ '%.0f'|format(stats.revenue) }}</div><div class="stat-label">Total Revenue</div></div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card"><div class="card-header"><span class="card-title">Appointment Types</span></div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:#f0f9ff;border-radius:10px;margin-bottom:10px;">
+        <span style="font-weight:600;"><i class="fa-solid fa-hospital" style="color:#3b82f6;margin-right:8px;"></i>In-Person</span>
+        <span style="font-size:22px;font-weight:700;color:#1d4ed8;">{{ stats.by_type.in_person }}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:#f5f3ff;border-radius:10px;">
+        <span style="font-weight:600;"><i class="fa-solid fa-video" style="color:#8b5cf6;margin-right:8px;"></i>Video Consultation</span>
+        <span style="font-size:22px;font-weight:700;color:#5b21b6;">{{ stats.by_type.video }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">Quick Summary</span></div>
+    <div class="card-body">
+      <div style="font-size:14px;line-height:2;color:var(--muted);">
+        <div>🏥 Total system users: <strong style="color:var(--text);">{{ stats.total_patients + stats.total_doctors + 1 }}</strong></div>
+        <div>📅 Total consultations: <strong style="color:var(--text);">{{ stats.total_appts }}</strong></div>
+        <div>📹 Video sessions conducted: <strong style="color:var(--text);">{{ stats.video_sessions }}</strong></div>
+        <div>💰 Revenue collected: <strong style="color:#065f46;">₹{{ '%.2f'|format(stats.revenue) }}</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'patient/base.html' %}
+{% block title %}Find Doctors — Patient{% endblock %}
+{% block topbar_title %}Find Doctors{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Available Doctors</h1></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;">
+  {% for d in doctors %}
+  <div class="card" style="transition:.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 28px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+    <div class="card-body">
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;">
+        <div style="width:52px;height:52px;background:linear-gradient(135deg,var(--doctor-accent),#059669);border-radius:14px;display:grid;place-items:center;font-size:20px;color:#fff;font-weight:700;flex-shrink:0;">{{ d.name[0] }}</div>
+        <div>
+          <div style="font-weight:700;font-size:15px;">{{ d.name }}</div>
+          <div style="color:var(--muted);font-size:13px;">{{ d.specialization or 'General' }}</div>
+          <div style="color:var(--muted);font-size:12px;">{{ d.department or '' }}</div>
+        </div>
+      </div>
+      {% if d.bio %}<p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5;">{{ d.bio[:100] }}{% if d.bio|length > 100 %}...{% endif %}</p>{% endif %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <span class="badge badge-info">₹{{ '%.0f'|format(d.consultation_fee or 0) }} / visit</span>
+        {% if d.available_online %}<span class="badge badge-purple"><i class="fa-solid fa-video"></i> Video Available</span>{% endif %}
+      </div>
+      {% if d.schedules %}
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">Available Days</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          {% for s in d.schedules %}{% if s.available %}
+          <span style="background:var(--doctor-light);color:var(--doctor-primary);padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;">{{ s.day[:3] }}</span>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <a href="{{ url_for('patient.book', doctor_id=d.id) }}" class="btn btn-purple btn-sm" style="width:100%;justify-content:center;"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="grid-column:1/-1;"><div class="empty-state"><i class="fa-solid fa-user-doctor"></i><p>No doctors available at the moment.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

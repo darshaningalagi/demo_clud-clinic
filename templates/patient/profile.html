@@ -1,0 +1,41 @@
+{% extends 'patient/base.html' %}
+{% block title %}My Profile — Patient{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:280px 1fr;gap:20px;">
+  <div class="card" style="height:fit-content;">
+    <div class="card-body" style="text-align:center;">
+      <div style="width:68px;height:68px;background:linear-gradient(135deg,var(--patient-accent),#7c3aed);border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff;font-weight:700;margin:0 auto 14px;">{{ patient.name[0] }}</div>
+      <div style="font-size:18px;font-weight:700;">{{ patient.name }}</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;">P-{{ '%04d'|format(patient.id) }}</div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <span class="badge badge-danger">{{ patient.blood_group or '—' }}</span>
+        <span class="badge badge-muted">{{ patient.gender or '—' }}</span>
+      </div>
+      {% if patient.allergy_info %}
+      <div style="margin-top:14px;background:#fff5f5;border-radius:10px;padding:10px;border:1px solid #fca5a5;">
+        <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;">⚠ Allergies</div>
+        <div style="color:#ef4444;font-weight:700;font-size:14px;margin-top:4px;">{{ patient.allergy_info }}</div>
+      </div>
+      {% endif %}
+      <div style="margin-top:14px;text-align:left;font-size:13px;color:var(--muted);line-height:2;">
+        <div>📅 {{ patient.dob.strftime('%d %b %Y') if patient.dob else '—' }}</div>
+        <div>📞 {{ patient.phone or '—' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Edit My Profile</span></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-grid">
+          <div class="form-group"><label>Phone</label><input type="text" name="phone" value="{{ patient.phone or '' }}" placeholder="9XXXXXXXXX"></div>
+          <div class="form-group full"><label>Address</label><textarea name="address" placeholder="Your address">{{ patient.address or '' }}</textarea></div>
+          <div class="form-group full"><label>Known Allergies</label><input type="text" name="allergy_info" value="{{ patient.allergy_info or '' }}" placeholder="e.g. Penicillin (write None if none)"></div>
+        </div>
+        <div style="margin-top:20px;"><button type="submit" class="btn btn-purple"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

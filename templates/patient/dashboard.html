@@ -1,0 +1,75 @@
+{% extends 'patient/base.html' %}
+{% block title %}My Dashboard — Cloud Clinic{% endblock %}
+{% block topbar_title %}My Health Dashboard{% endblock %}
+{% block content %}
+<div style="margin-bottom:8px;color:var(--muted);font-size:14px;">Welcome, {{ patient.name }}. Here's your health summary.</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-icon" style="background:var(--patient-light);color:#5b21b6;"><i class="fa-solid fa-calendar-check"></i></div><div><div class="stat-num" style="color:#5b21b6;">{{ upcoming|length }}</div><div class="stat-label">Upcoming Appointments</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="fa-solid fa-prescription-bottle-medical"></i></div><div><div class="stat-num" style="color:#065f46;">{{ recent_rx|length }}</div><div class="stat-label">Recent Prescriptions</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#fee2e2;color:#991b1b;"><i class="fa-solid fa-file-invoice-dollar"></i></div><div><div class="stat-num" style="color:#991b1b;">{{ pending_bills }}</div><div class="stat-label">Pending Bills</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;color:#92400e;"><i class="fa-solid fa-droplet"></i></div><div><div class="stat-num" style="color:#92400e;">{{ patient.blood_group or '—' }}</div><div class="stat-label">Blood Group</div></div></div>
+</div>
+
+{% if patient.allergy_info %}
+<div style="background:#fff5f5;border:1px solid #fca5a5;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+  <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;font-size:20px;"></i>
+  <div><div style="font-weight:700;color:#991b1b;font-size:14px;">Allergy Alert</div><div style="color:#991b1b;font-size:13px;">{{ patient.allergy_info }}</div></div>
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-calendar-check" style="color:var(--patient-accent);margin-right:8px;"></i>Upcoming Appointments</span><a href="{{ url_for('patient.appointments') }}" class="btn btn-ghost btn-sm">All</a></div>
+    <div class="table-wrap">
+      {% if upcoming %}
+      <table>
+        <thead><tr><th>Doctor</th><th>Date</th><th>Type</th></tr></thead>
+        <tbody>
+          {% for a in upcoming %}
+          <tr>
+            <td><strong>{{ a.doctor.name }}</strong><div style="font-size:11px;color:var(--muted);">{{ a.doctor.specialization }}</div></td>
+            <td style="font-size:13px;">{{ a.date_time.strftime('%d %b, %H:%M') }}</td>
+            <td>{% if a.type=='video' %}<span class="badge badge-purple"><i class="fa-solid fa-video"></i> Video</span>{% else %}<span class="badge badge-info">In-Person</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state" style="padding:30px;"><i class="fa-regular fa-calendar"></i><p>No upcoming appointments.<br><a href="{{ url_for('patient.doctors') }}">Book one now.</a></p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-prescription-bottle-medical" style="color:var(--doctor-accent);margin-right:8px;"></i>Recent Prescriptions</span><a href="{{ url_for('patient.prescriptions') }}" class="btn btn-ghost btn-sm">All</a></div>
+    <div class="table-wrap">
+      {% if recent_rx %}
+      <table>
+        <thead><tr><th>Doctor</th><th>Medicines</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for rx in recent_rx %}
+          <tr>
+            <td><strong>{{ rx.doctor.name }}</strong></td>
+            <td>{% for m in rx.medicines[:2] %}<span class="badge badge-info" style="margin:1px;font-size:10px;">{{ m.name }}</span>{% endfor %}</td>
+            <td style="font-size:12px;color:var(--muted);">{{ rx.issue_date.strftime('%d %b') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state" style="padding:30px;"><i class="fa-solid fa-pills"></i><p>No prescriptions yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px;">
+  <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="{{ url_for('patient.doctors') }}" class="btn btn-purple"><i class="fa-solid fa-user-doctor"></i> Find a Doctor</a>
+    <a href="{{ url_for('patient.appointments') }}" class="btn btn-ghost"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
+    <a href="{{ url_for('patient.emergency') }}" class="btn btn-danger"><i class="fa-solid fa-triangle-exclamation"></i> Emergency Info</a>
+    <a href="{{ url_for('patient.bills') }}" class="btn btn-ghost"><i class="fa-solid fa-file-invoice-dollar"></i> My Bills</a>
+  </div>
+</div>
+{% endblock %}

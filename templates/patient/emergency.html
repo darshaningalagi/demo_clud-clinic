@@ -1,0 +1,93 @@
+{% extends 'patient/base.html' %}
+{% block title %}Emergency Info — Patient{% endblock %}
+{% block topbar_title %}Emergency Information{% endblock %}
+{% block content %}
+<div style="background:#fff5f5;border:1px solid #fca5a5;border-radius:14px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:14px;">
+  <i class="fa-solid fa-heart-pulse" style="color:#ef4444;font-size:26px;"></i>
+  <div>
+    <div style="font-weight:700;color:#991b1b;font-size:15px;">Emergency Medical Information</div>
+    <div style="font-size:13px;color:#b91c1c;">This page contains your critical medical info. Share your QR code with emergency contacts — scanning it gives instant access without login.</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div style="background:linear-gradient(135deg,#991b1b,#ef4444);padding:20px;border-radius:14px 14px 0 0;">
+        <div style="color:rgba(255,255,255,.7);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Critical Info</div>
+        <div style="color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-top:4px;">{{ patient.name }}</div>
+        <div style="color:rgba(255,255,255,.6);font-size:13px;">Patient ID: P-{{ '%04d'|format(patient.id) }}</div>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:#fff5f5;border-radius:10px;padding:14px;text-align:center;border:1px solid #fca5a5;">
+            <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.8px;">Blood Group</div>
+            <div style="font-size:28px;font-weight:800;color:#ef4444;margin-top:4px;">{{ patient.blood_group or '?' }}</div>
+          </div>
+          <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Gender</div>
+            <div style="font-size:20px;font-weight:700;color:var(--text);margin-top:4px;">{{ patient.gender or '—' }}</div>
+          </div>
+        </div>
+        {% if patient.allergy_info %}
+        <div style="background:#fff5f5;border-radius:10px;padding:14px;border:2px solid #ef4444;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">⚠ Known Allergies</div>
+          <div style="font-size:18px;font-weight:800;color:#ef4444;">{{ patient.allergy_info }}</div>
+        </div>
+        {% endif %}
+        <div style="font-size:13px;color:var(--muted);line-height:2;">
+          <div>📅 DOB: <strong style="color:var(--text);">{{ patient.dob.strftime('%d %b %Y') if patient.dob else '—' }}</strong></div>
+          <div>📞 Phone: <strong style="color:var(--text);">{{ patient.phone or '—' }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="fa-solid fa-phone-flip" style="color:#ef4444;margin-right:8px;"></i>Emergency Contacts</span>
+      </div>
+      <div class="card-body">
+        {% for c in contacts %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:10px;margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700;font-size:14px;">{{ c.name }}</div>
+            <div style="font-size:12px;color:var(--muted);">{{ c.relation }}</div>
+          </div>
+          <div style="font-weight:700;color:#059669;font-size:15px;">{{ c.phone }}</div>
+        </div>
+        {% else %}
+        <p style="color:var(--muted);font-size:13px;">No emergency contacts added yet.</p>
+        {% endfor %}
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Add Emergency Contact</div>
+          <form method="POST" action="{{ url_for('patient.add_contact') }}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <input type="text" name="name" placeholder="Contact name" required>
+              <input type="text" name="relation" placeholder="Relation (e.g. Spouse)">
+              <input type="text" name="phone" placeholder="Phone number" required>
+              <button type="submit" class="btn btn-danger btn-sm"><i class="fa-solid fa-plus"></i> Add Contact</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-qrcode" style="color:var(--patient-accent);margin-right:8px;"></i>Your Emergency QR Code</span></div>
+    <div class="card-body" style="text-align:center;">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Anyone who scans this QR code will immediately see your blood group, allergies, and emergency contacts — no login needed.</p>
+      <div style="display:inline-block;border:3px solid var(--border);border-radius:16px;padding:14px;background:#fff;margin-bottom:20px;">
+        <img src="data:image/png;base64,{{ qr_img }}" alt="Emergency QR Code" style="width:220px;height:220px;display:block;">
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Print this and keep it in your wallet, ID card, or phone case.</p>
+      <div style="background:#f5f3ff;border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;color:#5b21b6;word-break:break-all;">
+        <strong>QR Link:</strong><br>/emergency/access/{{ patient.id }}
+      </div>
+      <button onclick="window.print()" class="btn btn-purple" style="width:100%;justify-content:center;"><i class="fa-solid fa-print"></i> Print QR Card</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'patient/base.html' %}
+{% block title %}My Appointments — Patient{% endblock %}
+{% block topbar_title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Appointments</h1>
+  <a href="{{ url_for('patient.doctors') }}" class="btn btn-purple"><i class="fa-solid fa-calendar-plus"></i> Book New</a>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    {% if appointments %}
+    <table>
+      <thead><tr><th>#</th><th>Doctor</th><th>Date & Time</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td style="color:var(--muted);font-size:12px;">A-{{ '%04d'|format(a.id) }}</td>
+          <td>
+            <strong>{{ a.doctor.name }}</strong>
+            <div style="font-size:11px;color:var(--muted);">{{ a.doctor.specialization }}</div>
+          </td>
+          <td style="font-size:13px;">{{ a.date_time.strftime('%d %b %Y') }}<br><span style="color:var(--muted);">{{ a.date_time.strftime('%H:%M') }}</span></td>
+          <td>
+            {% if a.type=='video' %}
+              <span class="badge badge-purple"><i class="fa-solid fa-video"></i> Video</span>
+            {% else %}
+              <span class="badge badge-info"><i class="fa-solid fa-hospital"></i> In-Person</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.status=='Scheduled' %}<span class="badge badge-warning">Scheduled</span>
+            {% elif a.status=='Completed' %}<span class="badge badge-success">Completed</span>
+            {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              {% if a.status=='Scheduled' %}
+                {% if a.type=='video' and a.video_session %}
+                  <a href="{{ url_for('video.room', appointment_id=a.id) }}" class="btn btn-purple btn-sm"><i class="fa-solid fa-video"></i> Join</a>
+                {% endif %}
+                <form method="POST" action="{{ url_for('patient.cancel_appointment', id=a.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this appointment?')"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                </form>
+              {% else %}
+                <span style="color:var(--muted);font-size:12px;">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-regular fa-calendar"></i>
+      <p>No appointments yet.<br><a href="{{ url_for('patient.doctors') }}" style="color:var(--patient-accent);font-weight:600;">Book your first appointment.</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'doctor/base.html' %}
+{% block title %}Appointments — Doctor{% endblock %}
+{% block topbar_title %}My Appointments{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Appointments</h1></div>
+<div class="card">
+  <div class="table-wrap">
+    {% if appointments %}
+    <table>
+      <thead><tr><th>Patient</th><th>Date & Time</th><th>Type</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><strong>{{ a.patient.name }}</strong><div style="font-size:11px;color:var(--muted);">{{ a.patient.blood_group or '' }}{% if a.patient.allergy_info %} · ⚠ {{ a.patient.allergy_info }}{% endif %}</div></td>
+          <td>{{ a.date_time.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{% if a.type=='video' %}<span class="badge badge-purple"><i class="fa-solid fa-video"></i> Video</span>{% else %}<span class="badge badge-info">In-Person</span>{% endif %}</td>
+          <td style="font-size:12px;color:var(--muted);">{{ (a.notes or '—')[:30] }}</td>
+          <td>
+            {% if a.status=='Scheduled' %}<span class="badge badge-warning">Scheduled</span>
+            {% elif a.status=='Completed' %}<span class="badge badge-success">Completed</span>
+            {% else %}<span class="badge badge-danger">Cancelled</span>{% endif %}
+          </td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% if a.status=='Scheduled' %}
+            <a href="{{ url_for('doctor.complete_appointment', id=a.id) }}" class="btn btn-success btn-sm"><i class="fa-solid fa-check"></i> Complete</a>
+            {% if a.type=='video' and a.video_session %}
+            <a href="{{ url_for('video.room', appointment_id=a.id) }}" class="btn btn-purple btn-sm"><i class="fa-solid fa-video"></i> Join</a>
+            {% endif %}
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-regular fa-calendar"></i><p>No appointments yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

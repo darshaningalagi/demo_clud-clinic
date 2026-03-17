@@ -1,0 +1,28 @@
+{% extends 'doctor/base.html' %}
+{% block title %}Prescriptions — Doctor{% endblock %}
+{% block topbar_title %}Prescriptions{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Prescriptions</h1></div>
+<div class="card">
+  <div class="table-wrap">
+    {% if prescriptions %}
+    <table>
+      <thead><tr><th>RX #</th><th>Patient</th><th>Medicines</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for rx in prescriptions %}
+        <tr>
+          <td style="color:var(--muted);font-size:12px;">RX-{{ '%04d'|format(rx.id) }}</td>
+          <td><strong>{{ rx.visit.patient.name }}</strong></td>
+          <td>{% for m in rx.medicines[:3] %}<span class="badge badge-info" style="margin:2px;">{{ m.name }}</span>{% endfor %}{% if rx.medicines|length > 3 %}<span class="badge badge-muted">+{{ rx.medicines|length - 3 }}</span>{% endif %}</td>
+          <td style="font-size:13px;color:var(--muted);">{{ rx.issue_date.strftime('%d %b %Y') }}</td>
+          <td><a href="{{ url_for('doctor.prescription_detail', id=rx.id) }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-eye"></i> View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-prescription-bottle-medical"></i><p>No prescriptions issued yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'patient/base.html' %}
+{% block title %}Book Appointment — Patient{% endblock %}
+{% block topbar_title %}Book Appointment{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('patient.doctors') }}">Doctors</a><span>/</span><span>Book with {{ doctor.name }}</span></div>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px;">
+
+  <div class="card" style="height:fit-content;">
+    <div class="card-body" style="text-align:center;">
+      <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--doctor-accent),#059669);border-radius:16px;display:grid;place-items:center;font-size:24px;color:#fff;font-weight:700;margin:0 auto 12px;">{{ doctor.name[0] }}</div>
+      <div style="font-size:17px;font-weight:700;">{{ doctor.name }}</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:4px;">{{ doctor.specialization }}</div>
+      <div style="margin-top:12px;">
+        <span class="badge badge-info" style="font-size:13px;">₹{{ '%.0f'|format(doctor.consultation_fee or 0) }}</span>
+        {% if doctor.available_online %}<span class="badge badge-purple" style="font-size:13px;margin-left:4px;"><i class="fa-solid fa-video"></i> Video</span>{% endif %}
+      </div>
+      {% if doctor.bio %}<p style="font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5;text-align:left;">{{ doctor.bio }}</p>{% endif %}
+      {% if doctor.schedules %}
+      <div style="margin-top:14px;text-align:left;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Working Hours</div>
+        {% for s in doctor.schedules %}{% if s.available %}
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--border);">
+          <span style="font-weight:600;">{{ s.day }}</span>
+          <span style="color:var(--muted);">{{ s.start_time }} – {{ s.end_time }}</span>
+        </div>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="card-title"><i class="fa-solid fa-calendar-plus" style="color:var(--patient-accent);margin-right:8px;"></i>Schedule Your Appointment</span></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-grid">
+          <div class="form-group"><label>Date & Time *</label><input type="datetime-local" name="date_time" required></div>
+          <div class="form-group">
+            <label>Appointment Type *</label>
+            <select name="type">
+              <option value="in-person">🏥 In-Person Visit</option>
+              {% if doctor.available_online %}<option value="video">📹 Video Consultation</option>{% endif %}
+            </select>
+          </div>
+          <div class="form-group full"><label>Reason / Notes</label><textarea name="notes" placeholder="Describe your symptoms or reason for visit..."></textarea></div>
+        </div>
+        <div style="background:var(--patient-light);border-radius:10px;padding:14px;margin-top:16px;margin-bottom:16px;">
+          <div style="font-size:13px;font-weight:600;color:#5b21b6;margin-bottom:4px;"><i class="fa-solid fa-circle-info"></i> Consultation Fee</div>
+          <div style="font-size:22px;font-weight:700;color:#4c1d95;">₹{{ '%.0f'|format(doctor.consultation_fee or 0) }}</div>
+          <div style="font-size:12px;color:var(--muted);">Payment to be made at the clinic or online.</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-purple"><i class="fa-solid fa-calendar-check"></i> Confirm Booking</button>
+          <a href="{{ url_for('patient.doctors') }}" class="btn btn-ghost">Back</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

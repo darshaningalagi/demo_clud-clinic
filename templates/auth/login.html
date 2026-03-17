@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In — Cloud Clinic</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;background:#f8fafc;overflow:hidden;}
+
+/* LEFT */
+.left{width:48%;background:linear-gradient(145deg,#0f2744 0%,#1a3a6e 45%,#0d5e6e 100%);padding:52px 48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;pointer-events:none;animation:orbFloat ease-in-out infinite;}
+.orb1{width:320px;height:320px;top:-100px;right:-80px;background:radial-gradient(circle,rgba(99,179,237,.15),transparent 70%);animation-duration:8s;}
+.orb2{width:280px;height:280px;bottom:-100px;left:-60px;background:radial-gradient(circle,rgba(56,189,159,.12),transparent 70%);animation-duration:11s;animation-delay:2s;}
+.orb3{width:180px;height:180px;top:40%;right:8%;background:radial-gradient(circle,rgba(139,92,246,.1),transparent 70%);animation-duration:6s;animation-delay:4s;}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-20px) scale(1.04);}}
+.particle{position:absolute;border-radius:50%;animation:pFloat linear infinite;pointer-events:none;}
+@keyframes pFloat{0%{transform:translateY(0) rotate(0deg);opacity:.18;}50%{opacity:.28;}100%{transform:translateY(-120px) rotate(180deg);opacity:0;}}
+
+.brand{display:flex;align-items:center;gap:13px;position:relative;z-index:2;}
+.brand-icon{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:18px;color:#fff;transition:.3s;}
+.brand-icon:hover{background:rgba(255,255,255,.22);transform:scale(1.05);}
+.brand-name{color:#fff;font-family:'Playfair Display',serif;font-size:19px;font-weight:700;}
+.brand-sub{color:rgba(255,255,255,.4);font-size:10.5px;margin-top:1px;}
+.hero{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px 0 32px;}
+.hero h2{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:14px;animation:slideUp .6s ease both;}
+.hero h2 em{color:#34d399;font-style:normal;}
+.hero p{color:rgba(255,255,255,.55);font-size:14px;line-height:1.7;max-width:360px;animation:slideUp .6s .1s ease both;}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.features{display:flex;flex-direction:column;gap:11px;margin-top:28px;animation:slideUp .6s .2s ease both;}
+.feat{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.78);font-size:13.5px;}
+.feat-icon{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;font-size:13px;color:#34d399;flex-shrink:0;transition:.2s;}
+.feat:hover .feat-icon{background:rgba(255,255,255,.18);transform:scale(1.08);}
+.roles-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;animation:slideUp .6s .3s ease both;}
+.role-chip{padding:5px 13px;border-radius:20px;font-size:11.5px;font-weight:600;transition:.2s;cursor:default;}
+.role-chip:hover{transform:translateY(-2px);}
+.chip-admin{background:rgba(59,130,246,.25);color:#93c5fd;border:1px solid rgba(59,130,246,.3);}
+.chip-doctor{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.25);}
+.chip-patient{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.25);}
+.left-footer{color:rgba(255,255,255,.22);font-size:11px;position:relative;z-index:2;}
+
+/* RIGHT */
+.right{width:52%;background:#fff;display:flex;align-items:center;justify-content:center;padding:48px 56px;position:relative;}
+.right::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#e2e8f0 1px,transparent 1px);background-size:28px 28px;opacity:.4;pointer-events:none;}
+.form-box{width:100%;max-width:400px;position:relative;z-index:1;}
+.form-box h3{font-size:24px;font-weight:700;color:#0f172a;margin-bottom:4px;letter-spacing:-.4px;}
+.form-box .tagline{color:#64748b;font-size:13.5px;margin-bottom:32px;}
+
+.alert{padding:11px 14px;border-radius:9px;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:9px;animation:slideUp .3s ease;}
+.alert-danger{background:#fff5f5;color:#991b1b;border:1px solid #fca5a5;}
+.alert-success{background:#f0fdf4;color:#065f46;border:1px solid #6ee7b7;}
+.alert-info{background:#eff6ff;color:#1e40af;border:1px solid #93c5fd;}
+.alert-warning{background:#fffbeb;color:#92400e;border:1px solid #fcd34d;}
+
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:11.5px;font-weight:600;color:#64748b;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;transition:.2s;}
+.input-wrap{position:relative;}
+.input-wrap i.ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px;pointer-events:none;transition:.2s;}
+.input-wrap input{width:100%;padding:12px 13px 12px 40px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;color:#0f172a;background:#fff;outline:none;transition:.2s;}
+.input-wrap input:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.input-wrap:focus-within i.ic{color:#4f46e5;}
+.input-wrap:focus-within ~ label{color:#4f46e5;}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;font-size:14px;padding:4px;transition:.2s;}
+.pw-toggle:hover{color:#64748b;}
+
+.btn-login{width:100%;padding:13px;background:#4f46e5;color:#fff;border:none;border-radius:10px;font-size:14.5px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:6px;}
+.btn-login:hover{background:#4338ca;transform:translateY(-1px);box-shadow:0 6px 20px rgba(79,70,229,.3);}
+.btn-login:active{transform:translateY(0);box-shadow:none;}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#cbd5e1;font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+
+.demo-box{background:#f8fafc;border-radius:11px;padding:14px 16px;border:1px solid #e2e8f0;}
+.demo-box .dt{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+.demo-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.demo-row:last-child{margin-bottom:0;}
+.demo-label{font-size:12.5px;color:#475569;font-weight:500;}
+.demo-btn{font-family:'Inter',sans-serif;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:5px 12px;font-size:11.5px;font-weight:600;cursor:pointer;color:#475569;transition:.2s;}
+.demo-btn:hover{border-color:#4f46e5;color:#4f46e5;background:#eff6ff;}
+.switch-row{text-align:center;margin-top:20px;font-size:13px;color:#64748b;}
+.switch-row a{color:#4f46e5;font-weight:600;text-decoration:none;transition:.2s;}
+.switch-row a:hover{color:#4338ca;}
+
+@media(max-width:768px){body{flex-direction:column;overflow:auto;}.left{width:100%;padding:36px 28px 32px;min-height:auto;}.hero{padding:28px 0 20px;}.hero h2{font-size:28px;}.right{width:100%;padding:36px 28px;}.orb1,.orb2,.orb3{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div id="particles"></div>
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-cross"></i></div>
+    <div><div class="brand-name">Cloud Clinic</div><div class="brand-sub">Digital Healthcare Management</div></div>
+  </div>
+  <div class="hero">
+    <h2>Smart Healthcare,<br><em>Built for Everyone</em></h2>
+    <p>A complete role-based platform for patients, doctors, and administrators — with video consultations, QR emergency access, and real-time records.</p>
+    <div class="features">
+      <div class="feat"><div class="feat-icon"><i class="fa-solid fa-shield-halved"></i></div>Role-based secure access</div>
+      <div class="feat"><div class="feat-icon"><i class="fa-solid fa-video"></i></div>Live video consultation rooms</div>
+      <div class="feat"><div class="feat-icon"><i class="fa-solid fa-qrcode"></i></div>Emergency QR identification</div>
+      <div class="feat"><div class="feat-icon"><i class="fa-solid fa-prescription-bottle-medical"></i></div>Digital prescriptions &amp; billing</div>
+    </div>
+    <div class="roles-preview">
+      <span class="role-chip chip-admin"><i class="fa-solid fa-shield-halved"></i> Admin Portal</span>
+      <span class="role-chip chip-doctor"><i class="fa-solid fa-stethoscope"></i> Doctor Portal</span>
+      <span class="role-chip chip-patient"><i class="fa-solid fa-heart-pulse"></i> Patient Portal</span>
+    </div>
+  </div>
+  <div class="left-footer">People Tree Education Society &bull; Rani Channamma University &bull; BCA 2025–26</div>
+</div>
+
+<div class="right">
+  <div class="form-box">
+    <h3>Welcome back</h3>
+    <p class="tagline">Sign in to your Cloud Clinic account</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}"><i class="fa-solid fa-circle-info"></i> {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST" action="/login" id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-envelope ic"></i>
+          <input type="email" name="email" id="emailField" placeholder="you@cloudclinic.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock ic"></i>
+          <input type="password" name="password" id="pwField" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" class="pw-toggle" onclick="togglePw()"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
+        </div>
+      </div>
+      <button type="submit" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sign In to Cloud Clinic</button>
+    </form>
+    <div class="divider">quick demo access</div>
+    <div class="demo-box">
+      <div class="dt">Click to fill credentials</div>
+      <div class="demo-row"><span class="demo-label"><i class="fa-solid fa-shield-halved" style="color:#3b82f6;width:16px;"></i> Admin</span><button class="demo-btn" onclick="fillLogin('admin@cloudclinic.com','admin123')">Use Admin ↗</button></div>
+      <div class="demo-row"><span class="demo-label"><i class="fa-solid fa-user-doctor" style="color:#10b981;width:16px;"></i> Doctor</span><button class="demo-btn" onclick="fillLogin('drrajesh@cloudclinic.com','doctor123')">Use Doctor ↗</button></div>
+      <div class="demo-row"><span class="demo-label"><i class="fa-solid fa-heart-pulse" style="color:#8b5cf6;width:16px;"></i> Patient</span><button class="demo-btn" onclick="fillLogin('john@example.com','patient123')">Use Patient ↗</button></div>
+    </div>
+    <div class="switch-row">Don't have an account? <a href="{{ url_for('auth.register') }}">Register as Patient</a></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('particles');
+  const cols=['rgba(99,179,237,.2)','rgba(56,189,159,.18)','rgba(139,92,246,.14)','rgba(255,255,255,.08)'];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='particle';
+    const s=4+Math.random()*16;
+    p.style.cssText=`width:${s}px;height:${s}px;background:${cols[i%4]};left:${Math.random()*100}%;bottom:${Math.random()*45}%;animation-duration:${7+Math.random()*9}s;animation-delay:${Math.random()*7}s;`;
+    c.appendChild(p);
+  }
+})();
+function togglePw(){
+  const f=document.getElementById('pwField'),i=document.getElementById('eyeIcon');
+  if(f.type==='password'){f.type='text';i.className='fa-solid fa-eye-slash';}
+  else{f.type='password';i.className='fa-solid fa-eye';}
+}
+function fillLogin(email,pass){
+  document.getElementById('emailField').value=email;
+  document.getElementById('pwField').value=pass;
+  document.getElementById('emailField').focus();
+}
+document.querySelectorAll('.form-group').forEach(fg=>{
+  const inp=fg.querySelector('input'),lbl=fg.querySelector('label');
+  if(!inp||!lbl)return;
+  inp.addEventListener('focus',()=>lbl.style.color='#4f46e5');
+  inp.addEventListener('blur',()=>lbl.style.color='');
+});
+</script>
+</body>
+</html>

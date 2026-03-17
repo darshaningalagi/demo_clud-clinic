@@ -1,0 +1,38 @@
+{% extends 'doctor/base.html' %}
+{% block title %}My Profile — Doctor{% endblock %}
+{% block topbar_title %}My Profile{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;">
+  <div class="card-header"><span class="card-title">Edit My Profile & Availability</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group"><label>Phone</label><input type="text" name="phone" value="{{ doctor.phone or '' }}"></div>
+        <div class="form-group"><label>Consultation Fee (₹)</label><input type="number" name="consultation_fee" step="0.01" value="{{ doctor.consultation_fee or 0 }}"></div>
+        <div class="form-group full"><label>Bio / About</label><textarea name="bio">{{ doctor.bio or '' }}</textarea></div>
+        <div class="form-group full" style="flex-direction:row;align-items:center;gap:10px;">
+          <input type="checkbox" name="available_online" id="avail" {% if doctor.available_online %}checked{% endif %} style="width:18px;height:18px;">
+          <label for="avail" style="margin:0;">Available for Video Consultations</label>
+        </div>
+      </div>
+      {% if doctor.schedules %}
+      <div style="font-size:12px;font-weight:700;color:var(--doctor-accent);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;">Weekly Schedule</div>
+      {% for s in doctor.schedules %}
+      <div style="display:flex;align-items:center;gap:14px;padding:10px;background:#f8fafc;border-radius:10px;margin-bottom:8px;">
+        <input type="checkbox" name="avail_{{ s.day }}" {% if s.available %}checked{% endif %} style="width:16px;height:16px;">
+        <div style="width:90px;font-weight:600;font-size:14px;">{{ s.day }}</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <input type="time" name="start_{{ s.day }}" value="{{ s.start_time }}" style="width:100px;padding:6px 10px;">
+          <span style="color:var(--muted);">to</span>
+          <input type="time" name="end_{{ s.day }}" value="{{ s.end_time }}" style="width:100px;padding:6px 10px;">
+        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
+      <div style="margin-top:22px;display:flex;gap:10px;">
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

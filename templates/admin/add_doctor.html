@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% block title %}Add Doctor — Admin{% endblock %}
+{% block topbar_title %}Add New Doctor{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('admin.doctors') }}">Doctors</a><span>/</span><span>Add New</span></div>
+<div class="card" style="max-width:760px;">
+  <div class="card-header"><span class="card-title"><i class="fa-solid fa-user-plus" style="color:#065f46;margin-right:8px;"></i>Doctor Registration</span></div>
+  <div class="card-body">
+    <form method="POST">
+      <div style="font-size:12px;font-weight:700;color:var(--admin-accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Login Account</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" name="name" required placeholder="Dr. Firstname Lastname"></div>
+        <div class="form-group"><label>Username *</label><input type="text" name="username" required placeholder="drfirstname"></div>
+        <div class="form-group"><label>Email *</label><input type="email" name="email" required placeholder="doctor@cloudclinic.com"></div>
+        <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Default: doctor123"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--admin-accent);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;">Professional Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Specialization</label><input type="text" name="specialization" placeholder="e.g. Cardiology"></div>
+        <div class="form-group"><label>Department</label><input type="text" name="department" placeholder="e.g. OPD, ICU"></div>
+        <div class="form-group"><label>Phone</label><input type="text" name="phone" placeholder="9XXXXXXXXX"></div>
+        <div class="form-group"><label>Consultation Fee (₹)</label><input type="number" name="consultation_fee" step="0.01" min="0" placeholder="0"></div>
+        <div class="form-group full"><label>Bio / About</label><textarea name="bio" placeholder="Brief doctor biography..."></textarea></div>
+        <div class="form-group full" style="flex-direction:row;align-items:center;gap:10px;">
+          <input type="checkbox" name="available_online" id="avail" style="width:18px;height:18px;">
+          <label for="avail" style="margin:0;">Available for Video Consultations</label>
+        </div>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:10px;">
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Add Doctor</button>
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

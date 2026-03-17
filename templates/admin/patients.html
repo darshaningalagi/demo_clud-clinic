@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}
+{% block title %}Patients — Admin{% endblock %}
+{% block topbar_title %}Patient Registry{% endblock %}
+{% block content %}
+<div class="page-header"><h1>All Patients</h1></div>
+<div class="card">
+  <div class="table-wrap">
+    {% if patients %}
+    <table>
+      <thead><tr><th>#</th><th>Name</th><th>Blood Group</th><th>Phone</th><th>Gender</th><th>Allergies</th><th>Registered</th></tr></thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td style="color:var(--muted);font-size:12px;">P-{{ '%04d'|format(p.id) }}</td>
+          <td><strong>{{ p.name }}</strong><div style="font-size:11px;color:var(--muted);">{{ p.phone or '' }}</div></td>
+          <td><span class="badge badge-danger">{{ p.blood_group or '—' }}</span></td>
+          <td>{{ p.phone or '—' }}</td>
+          <td>{{ p.gender or '—' }}</td>
+          <td>{% if p.allergy_info %}<span class="badge badge-warning" style="font-size:10px;">{{ p.allergy_info[:20] }}</span>{% else %}—{% endif %}</td>
+          <td style="font-size:12px;color:var(--muted);">{{ p.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-users"></i><p>No patients registered yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
